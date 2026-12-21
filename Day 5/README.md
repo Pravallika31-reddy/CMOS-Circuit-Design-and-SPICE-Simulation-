@@ -70,8 +70,6 @@ where α is the switching activity, <i>C</i><sub>L</sub> the load capacitance an
 
 ### SPICE Netlist
 
-**Netlist:** [`spice/day5_supply_scaling.spice`](spice/day5_supply_scaling.spice)
-
 ```spice
 * CMOS Inverter Supply Scaling
 .temp 27
@@ -143,6 +141,53 @@ The `.control` block repeats the DC sweep six times. After each run it lowers `V
 - The output HIGH level follows the supply, so the output swing shrinks from 1.8 V to 0.8 V.
 - The switching threshold stays close to half the supply at every step (ratio 0.49–0.58) and falls from 0.88 V to 0.46 V. The whole VTC moves left and shrinks.
 - The inverter still switches correctly even at 0.8 V.
+### Advantages of Power Supply Scaling
+
+#### 1. Significant Reduction in Energy Consumption
+
+The energy consumed during a complete switching cycle is given by:
+
+<p align="center"><i>E</i> = <i>C</i><sub>L</sub> · <i>V</i><sub>DD</sub><sup>2</sup></p>
+
+Since energy is directly proportional to the square of the supply voltage, reducing the supply voltage significantly reduces energy consumption.
+
+From the above waveform, the supply voltage is reduced from 1.8 V to 0.8 V.
+
+<p align="center"><i>E</i><sub>2</sub> / <i>E</i><sub>1</sub> = (0.8 / 1.8)<sup>2</sup> ≈ 0.1975</p>
+
+<p align="center">Energy Saving = (1 − 0.1975) × 100 ≈ <b>80.25%</b></p>
+
+Hence, reducing the supply voltage from 1.8 V to 0.8 V results in approximately 80.25% theoretical switching energy savings.
+
+#### 2. Gain
+
+The voltage gain of a CMOS inverter is determined by the slope of its Voltage Transfer Characteristic (VTC).
+
+<p align="center"><i>A</i><sub>v</sub> = d<i>V</i><sub>out</sub> / d<i>V</i><sub>in</sub></p>
+
+From the above waveform, the inverter exhibits a sharp transition from HIGH to LOW even at reduced supply voltages.
+
+A steep transition indicates a high magnitude of voltage gain, where a small change in input voltage produces a large change in output voltage.
+
+This helps the inverter maintain its switching capability even at lower supply voltages.
+
+### Disadvantage of Power Supply Scaling
+
+#### 1. Performance Impact
+
+Reducing the supply voltage decreases the driving capability of the transistors.
+
+<p align="center"><i>V</i><sub>OV</sub> = <i>V</i><sub>GS</sub> − <i>V</i><sub>T</sub></p>
+
+As the supply voltage decreases, the gate overdrive voltage decreases, resulting in lower drain current.
+
+<p align="center"><i>t</i><sub>p</sub> ≈ <i>C</i><sub>L</sub> · <i>V</i><sub>DD</sub> / <i>I</i><sub>avg</sub></p>
+
+Due to the reduction in drive current, the load capacitor takes more time to charge and discharge, resulting in increased propagation delay and reduced operating speed.
+
+From the above waveform, the output voltage swing decreases from 1.8 V to 0.8 V. Although the inverter retains its switching behaviour, its operating speed generally decreases at lower supply voltages.
+
+> Propagation delay cannot be measured directly from the DC waveform and requires transient analysis.
 
 > **Why does the VTC move left?** The PMOS gate drive is <i>V</i><sub>SG</sub> = <i>V</i><sub>DD</sub> − <i>V</i><sub>in</sub>. With a lower <i>V</i><sub>DD</sub>, the PMOS gets less drive at the same input voltage, so the NMOS wins sooner and the switching point drops.
 
@@ -266,8 +311,6 @@ Designers cannot know exactly how each chip will turn out, so they simulate the 
 
 **PVT** means checking the design across **P**rocess corners, **V**oltage (supply variations, as in Lab 1) and **T**emperature. A design is trusted only if it works at all of them.
 
-> **Try it yourself:** in any lab netlist, change `tt` to `ss`, `ff`, `fs` or `sf` in the `.lib` line and rerun. Compare the VTC and switching threshold with the TT curve. SKY130 provides these corner files.
-
 ---
 
 ## 5. Lab 2 – Device Variation Simulation
@@ -286,8 +329,6 @@ Designers cannot know exactly how each chip will turn out, so they simulate the 
 The PMOS width is 7× larger and the NMOS only 1.17× larger, so the width ratio rises about 6×. This gives a strong-PMOS, weak-NMOS case. The supply (1.8 V), load (50 fF), temperature and corner are unchanged.
 
 ### SPICE Netlist
-
-**Netlist:** [`spice/day5_device_variation.spice`](spice/day5_device_variation.spice)
 
 ```spice
 * CMOS Inverter Device Variation
